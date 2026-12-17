@@ -246,6 +246,17 @@ footer a{color:#fff}
 #lb .fb-bar{justify-content:center}
 #lb .fb-bar button{background:#fff;color:#141414}
 #lb .fb-count{color:#ddd}
+figure:has(>.xv){position:relative}
+.xv{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(20,20,20,.72);color:#fff;display:grid;place-items:center;cursor:zoom-in}
+.xv:hover,.xv:focus-visible{background:#141414}
+.xv svg{width:18px;height:18px}
+@media (max-width:640px){.xv{top:5px;right:5px;width:28px;height:28px}.xv svg{width:15px;height:15px}}
+#vv{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;overflow:visible}
+#vv::backdrop{background:rgba(20,20,20,.92)}
+#vv video{width:min(92vw,calc(80vh * 16 / 9));margin:0 auto}
+#vv .fb-bar{justify-content:center}
+#vv .fb-bar button{background:#fff;color:#141414}
+#vv .fb-count{color:#ddd}
 .sculp .pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;align-items:end;margin-bottom:18px}
 .sculp .pair figure{margin:0}
 @media (max-width:860px){.sculp{grid-template-columns:minmax(0,1fr)}}
@@ -300,9 +311,9 @@ section{padding-block:clamp(56px,8vw,112px) 0}
     </div>
     <div class="g c3">
       <figure class="big"><video src="vid/ferro-final.mp4" poster="vid/ferro-final.jpg" controls muted loop playsinline preload="metadata" aria-label="Ferro, final version"></video></figure>
-      <figure><video src="vid/ferro-storyboard.mp4" poster="vid/ferro-storyboard.jpg" controls muted loop playsinline preload="none" aria-label="Ferro storyboard animatic"></video><figcaption>Storyboard</figcaption></figure>
-      <figure><video src="vid/ferro-v3.mp4" poster="vid/ferro-v3.jpg" controls muted loop playsinline preload="none" aria-label="Ferro early version"></video><figcaption>Early version</figcaption></figure>
-      <figure><video src="vid/ferro-sequence.mp4" poster="vid/ferro-sequence.jpg" controls muted loop playsinline preload="none" aria-label="Ferro dropped theatrical concept"></video><figcaption>Dropped concept</figcaption></figure>
+      <figure><video src="vid/ferro-storyboard.mp4" poster="vid/ferro-storyboard.jpg" controls muted loop playsinline preload="none" aria-label="Ferro storyboard animatic" data-enlarge></video><figcaption>Storyboard</figcaption></figure>
+      <figure><video src="vid/ferro-v3.mp4" poster="vid/ferro-v3.jpg" controls muted loop playsinline preload="none" aria-label="Ferro early version" data-enlarge></video><figcaption>Early version</figcaption></figure>
+      <figure><video src="vid/ferro-sequence.mp4" poster="vid/ferro-sequence.jpg" controls muted loop playsinline preload="none" aria-label="Ferro dropped theatrical concept" data-enlarge></video><figcaption>Dropped concept</figcaption></figure>
     </div>
   </article>
 
@@ -315,7 +326,7 @@ section{padding-block:clamp(56px,8vw,112px) 0}
     </div>
     <div class="g" style="grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);align-items:end">
       <figure><video src="vid/iceberg-final.mp4" poster="vid/iceberg-final.jpg" controls playsinline preload="metadata" aria-label="Tip of the Iceberg, final film"></video></figure>
-      <figure><video src="vid/iceberg-animatic.mp4" poster="vid/iceberg-animatic.jpg" controls muted loop playsinline preload="none" aria-label="Tip of the Iceberg animatic"></video><figcaption>Animatic</figcaption></figure>
+      <figure><video src="vid/iceberg-animatic.mp4" poster="vid/iceberg-animatic.jpg" controls muted loop playsinline preload="none" aria-label="Tip of the Iceberg animatic" data-enlarge></video><figcaption>Animatic</figcaption></figure>
     </div>
   </article>
 
@@ -517,6 +528,11 @@ section{padding-block:clamp(56px,8vw,112px) 0}
   <div class="fb-bar"><button type="button" id="zv-out">Zoom out</button><span class="fb-count">Click or scroll to zoom, drag to move</span><button type="button" id="zv-in">Zoom in</button><button type="button" id="zv-close">Close</button></div>
 </dialog>
 
+<dialog id="vv" aria-label="Video viewer">
+  <video id="vv-video" controls playsinline loop preload="none"></video>
+  <div class="fb-bar"><span class="fb-count" id="vv-title"></span><button type="button" id="vv-close">Close</button></div>
+</dialog>
+
 <dialog id="lb" aria-label="Sketch viewer">
   <img id="lb-img" alt="" loading="eager">
   <div class="fb-bar"><button type="button" id="lb-prev">Previous</button><span class="fb-count" id="lb-count"></span><button type="button" id="lb-next">Next</button><button type="button" id="lb-close">Close</button></div>
@@ -630,6 +646,30 @@ section{padding-block:clamp(56px,8vw,112px) 0}
     document.getElementById('lb-close').addEventListener('click', () => lb.close());
     lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
     lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
+  }
+
+  const vv = document.getElementById('vv');
+  if (vv && vv.showModal) {
+    const big = document.getElementById('vv-video');
+    const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+    for (const v of document.querySelectorAll('video[data-enlarge]')) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'xv'; b.innerHTML = icon;
+      b.setAttribute('aria-label', 'Enlarge: ' + v.getAttribute('aria-label'));
+      b.addEventListener('click', () => {
+        const t = v.currentTime;
+        v.pause();
+        big.poster = v.poster; big.src = v.currentSrc || v.src; big.muted = v.muted;
+        big.addEventListener('loadedmetadata', () => { if (t) big.currentTime = t; }, {once: true});
+        document.getElementById('vv-title').textContent = v.getAttribute('aria-label');
+        vv.showModal();
+        big.play().catch(() => {});
+      });
+      v.closest('figure').appendChild(b);
+    }
+    document.getElementById('vv-close').addEventListener('click', () => vv.close());
+    vv.addEventListener('click', e => { if (e.target === vv) vv.close(); });
+    vv.addEventListener('close', () => { big.pause(); big.removeAttribute('src'); big.load(); });
   }
 
   const zv = document.getElementById('zv');
